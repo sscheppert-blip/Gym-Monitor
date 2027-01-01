@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Auslastungs-Monitor OrangeGym Neu-Ulm (inoffizielle, öffentliche MySports-Abfrage).
+Aufruf: gym_monitor.py  -> misst einmal, hängt an data/messungen.csv an, schreibt docs/index.html"""
+import csv, html, json, urllib.request
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+BASE = "https://www.mysports.com/nox/public/v1/studios/1210005450/utilization/v2/"
+DIR = Path(__file__).resolve().parent
+LOG, OUT = DIR / "data" / "messungen.csv", DIR / "docs" / "index.html"
+TZ = ZoneInfo("Europe/Berlin")
+DAYS = ["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"]
+NAMES = ["Mo","Di","Mi","Do","Fr","Sa","So"]
+
+def get(path):
+    req = urllib.request.Request(BASE + path, headers={"x-tenant": "orangegym"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)
+
+def table(title, data):
+    """data: {(wochentag, stunde): prozent}"""
+    hours = sorted({h for _, h in data})
+    if not hours:
+        return f"<h2>{title}</h2><p>Noch keine Daten.</p>"
+    rows = "<tr><th></th>" + "".join(f"<th>{h}</th>" for h in hours) + "</tr>"
+    for d, name in enumerate(NAMES):
+        rows += f"<tr><th>{name}</th>"
+        for h in hours:
+            v = data.get((d, h))
+            rows += "<td></td>" if v is None else \
+                f'<td style="background:hsl({max(0, 120 - v * 1.6):.0f},70%,75%)">{v:.0f}</td>'
+        rows += "</tr>"
+    return f"<h2>{html.escape(title)}</h2><table>{rows}</table>"
+
+def main():
+    now = datetime.now(TZ)
+    today = get("today")
+    week = get("historic/week")["days"]
+    cur = next((x for x in today if x["current"]), None)
+    rows = []
+    if LOG.exists():
+        with LOG.open(newline="") as f:
+            rows = list(csv.reader(f))
+    if cur:  # außerhalb der Öffnungszeiten gibt es keinen aktuellen Slot
+        row = [now.isoformat(timespec="minutes"), str(now.weekday()), str(now.hour), str(cur["percentage"])]
+        with LOG.open("a", newline="") as f:
+            csv.writer(f).writerow(row)
+        rows.append(row)
+    prof = {(d, int(x["startTime"][:2])): x["percentage"]
+            for d, key in enumerate(DAYS) for x in week.get(key, [])}
+    sums = {}
+    for _, d, h, v in rows:
+        sums.setdefault((int(d), int(h)), []).append(float(v))
+    mess = {k: sum(v) / len(v) for k, v in sums.items()}
+    n = len(rows)
+    OUT.write_text(
+        '<!doctype html><meta charset="utf-8"><title>OrangeGym Auslastung</title>'
+        '<style>body{font-family:sans-serif}td,th{padding:4px 7px;text-align:center;color:#000;background:#eee}</style>'
+        f"<h1>OrangeGym Neu-Ulm</h1><p>Stand {now:%d.%m.%Y %H:%M}, {n} Messungen. Werte in Prozent.</p>"
+        + table("Wochenprofil laut MySports", prof)
+        + table("Eigene Messungen (Mittelwert)", mess), encoding="utf-8")
+    print(now.isoformat(timespec="minutes"), "aktuell:", cur["percentage"] if cur else "geschlossen")
+
+if __name__ == "__main__":
+    main()
