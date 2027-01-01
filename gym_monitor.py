@@ -48,6 +48,28 @@ def empfehlung(prof, mess):
     return (f"<h2>Empfehlung ab 16 Uhr: {best}</h2><p>Am ehesten meiden: {NAMES[rang[-1][1]]}. "
             f"Sortiert nach Wochenprofil, leerster Tag zuerst.</p><table>{rows}</table>")
 
+def rueckblick(rows, tage=28):
+    """Gemessene Werte je Kalendertag und Stunde (Mittelwert), neuester Tag zuerst."""
+    werte = {}
+    for ts, _, h, v in rows:
+        werte.setdefault(ts[:10], {}).setdefault(int(h), []).append(float(v))
+    if not werte:
+        return ""
+    hours = sorted({h for t in werte.values() for h in t})
+    out = "<tr><th>Datum</th>" + "".join(f"<th>{h}</th>" for h in hours) + "</tr>"
+    for tag in sorted(werte, reverse=True)[:tage]:
+        d = datetime.fromisoformat(tag)
+        out += f"<tr><th>{NAMES[d.weekday()]} {d:%d.%m.}</th>"
+        for h in hours:
+            v = werte[tag].get(h)
+            if v:
+                m = sum(v) / len(v)
+                out += f'<td style="background:hsl({max(0, 120 - m * 1.6):.0f},70%,75%)">{m:.0f}</td>'
+            else:
+                out += "<td></td>"
+        out += "</tr>"
+    return f"<h2>Rückblick (letzte {tage} Messtage)</h2><table>{out}</table>"
+
 def main():
     now = datetime.now(TZ)
     today = get("today")
@@ -75,7 +97,8 @@ def main():
         f"<h1>OrangeGym Neu-Ulm</h1><p>Stand {now:%d.%m.%Y %H:%M}, {n} Messungen. Werte in Prozent.</p>"
         + empfehlung(prof, mess)
         + table("Wochenprofil laut MySports", prof)
-        + table("Eigene Messungen (Mittelwert)", mess), encoding="utf-8")
+        + table("Eigene Messungen (Mittelwert)", mess)
+        + rueckblick(rows), encoding="utf-8")
     print(now.isoformat(timespec="minutes"), "aktuell:", cur["percentage"] if cur else "geschlossen")
 
 if __name__ == "__main__":
