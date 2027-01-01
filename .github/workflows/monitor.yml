@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "7,22,37,52 4-21 * * *"   # UTC, deckt 06-22 Uhr deutscher Zeit ab
   workflow_dispatch:
+  push:
+    paths: ["gym_monitor.py", ".github/workflows/monitor.yml"]
 permissions:
   contents: write
 concurrency: monitor
