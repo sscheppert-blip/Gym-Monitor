@@ -110,46 +110,47 @@ def seite(now, cur, offen, prof, mess, rows_raw, n):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrangeGym · Auslastung</title>
 <style>
-:root{{--bg:#0b0b0d;--card:#16171b;--line:#26272e;--tx:#f4f4f5;--mut:#9496a0;--or:#ff6a1a}}
+:root{{--bg:#0b0b0d;--card:#16171b;--line:#2b2c34;--tx:#f7f7f8;--mut:#b9bbc6;--or:#ff7a24}}
 *{{box-sizing:border-box}}
-body{{margin:0;background:var(--bg);color:var(--tx);
- font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;line-height:1.45}}
-.wrap{{max-width:860px;margin:0 auto;padding:22px 16px 60px}}
-header{{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--or);
- padding-bottom:14px;margin-bottom:22px}}
-.logo{{font-weight:900;font-size:26px;letter-spacing:-.5px;text-transform:uppercase}}
+body{{margin:0;background:var(--bg);color:var(--tx);font-size:19px;
+ font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;line-height:1.5}}
+.wrap{{max-width:100%;margin:0 auto;padding:26px clamp(16px,4vw,48px) 80px}}
+header{{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-bottom:3px solid var(--or);
+ padding-bottom:16px;margin-bottom:26px}}
+.logo{{font-weight:900;font-size:32px;letter-spacing:-.5px;text-transform:uppercase}}
 .logo span{{color:var(--or)}}
-.loc{{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:2px;font-weight:700}}
-h2{{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);
- margin:0 0 12px;font-weight:800}}
+.loc{{color:var(--mut);font-size:15px;text-transform:uppercase;letter-spacing:2px;font-weight:700}}
+h2{{font-size:16px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);
+ margin:0 0 14px;font-weight:800}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:16px;
  padding:20px;margin-bottom:18px}}
 .hero{{background:linear-gradient(135deg,#1c1d22,#101013);border:1px solid var(--line);
  border-left:6px solid var(--ak,var(--or));border-radius:16px;padding:22px 24px;margin-bottom:18px}}
 .hero.zu{{border-left-color:#555;color:var(--mut)}}
-.herolbl,.herosub{{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);font-weight:700}}
-.jetzt{{font-size:66px;font-weight:900;line-height:1;margin:6px 0 10px}}
-.jetzt span{{font-size:28px;color:var(--mut);font-weight:700}}
-.badge{{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:800;
- font-size:14px;text-transform:uppercase;letter-spacing:1px;color:#fff}}
-.reco .big{{font-size:30px;font-weight:900;color:var(--or);margin:0 0 4px;text-transform:uppercase;letter-spacing:-.5px}}
-.sub{{color:var(--mut);font-size:14px;margin:0 0 14px}}
-.chips{{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}}
-.chip{{background:#1f2026;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}}
-.chip b{{display:block}}.chip span{{color:var(--mut);font-size:12px}}
-.chip.top{{border-color:var(--or);background:rgba(255,106,26,.12)}}
-.chip.bad{{border-color:#e23b3b;background:rgba(226,59,59,.1)}}
+.herolbl,.herosub{{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);font-weight:700}}
+.jetzt{{font-size:80px;font-weight:900;line-height:1;margin:8px 0 12px}}
+.jetzt span{{font-size:34px;color:var(--mut);font-weight:700}}
+.badge{{display:inline-block;padding:9px 20px;border-radius:999px;font-weight:800;
+ font-size:17px;text-transform:uppercase;letter-spacing:1px;color:#111}}
+.reco .big{{font-size:38px;font-weight:900;color:var(--or);margin:0 0 6px;text-transform:uppercase;letter-spacing:-.5px;line-height:1.1}}
+.sub{{color:var(--mut);font-size:17px;margin:0 0 16px}}
+.chips{{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}}
+.chip{{background:#1f2026;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:17px}}
+.chip b{{display:block}}.chip span{{color:var(--mut);font-size:15px}}
+.chip.top{{border-color:var(--or);background:rgba(255,122,36,.14)}}
+.chip.bad{{border-color:#e23b3b;background:rgba(226,59,59,.12)}}
 .scroll{{overflow-x:auto;-webkit-overflow-scrolling:touch}}
-table.heat{{border-collapse:separate;border-spacing:3px;font-size:13px;width:100%}}
-table.heat th{{color:var(--mut);font-weight:700;padding:4px 6px;font-size:12px}}
-table.heat td{{color:#fff;text-align:center;padding:7px 4px;border-radius:6px;
- min-width:30px;font-weight:700;font-variant-numeric:tabular-nums}}
-td.leer{{background:#1b1c21!important;color:transparent}}
-th.rk{{text-align:right;white-space:nowrap;color:var(--tx);font-weight:800}}
-.legend{{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin-top:12px}}
-.legend i{{height:10px;flex:1;border-radius:5px;
+table.heat{{border-collapse:separate;border-spacing:4px;font-size:18px;width:100%}}
+table.heat th{{color:var(--mut);font-weight:700;padding:6px 8px;font-size:15px}}
+table.heat td{{color:#fff;text-align:center;padding:14px 8px;border-radius:8px;
+ min-width:46px;font-weight:800;font-variant-numeric:tabular-nums;
+ text-shadow:0 1px 2px rgba(0,0,0,.45)}}
+td.leer{{background:#1b1c21!important;color:transparent;text-shadow:none}}
+th.rk{{text-align:right;white-space:nowrap;color:var(--tx);font-weight:800;font-size:17px}}
+.legend{{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:15px;margin-top:14px}}
+.legend i{{height:12px;flex:1;border-radius:6px;
  background:linear-gradient(90deg,hsl(150,62%,42%),hsl(75,62%,42%),hsl(0,62%,42%))}}
-footer{{color:var(--mut);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}}
+footer{{color:var(--mut);font-size:15px;text-align:center;margin-top:30px;line-height:1.8}}
 footer a{{color:var(--or)}}
 </style></head><body><div class="wrap">
 <header><div class="logo">Orange<span>Gym</span></div>
