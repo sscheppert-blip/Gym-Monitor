@@ -9,6 +9,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write   # damit der Lauf den nächsten starten darf
 concurrency: monitor
 jobs:
   messen:
@@ -30,3 +31,10 @@ jobs:
           path: docs
       - id: seite
         uses: actions/deploy-pages@v4
+      # Kette: 15 Min. warten, dann den nächsten Lauf starten (der schedule oben ist nur die Sicherung)
+      - if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 870
+          gh workflow run monitor.yml --ref main
